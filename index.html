@@ -331,6 +331,21 @@ body{background:radial-gradient(ellipse at 90% 0,#23392f 0,transparent 48%),var(
 .period-pill{display:flex;align-items:center;gap:8px}
 #monthSelect{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:7px 10px;cursor:pointer}
 #monthSelect:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* KPI: cifras completas y filas con espacio según el ancho del contenido. */
+.main{container-type:inline-size}
+.kpi-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;background:transparent;border:0;border-radius:0;overflow:visible;align-items:stretch}
+.kpi-strip .kpi-mini{min-width:0;padding:20px;display:grid;grid-template-rows:minmax(32px,auto) 78px minmax(36px,auto) 4px;gap:10px;align-content:start;border-radius:8px;border:1px solid var(--border);border-top:3px solid #879d7d;box-shadow:0 5px 14px #0002}
+.kpi-strip .km-label{font-size:11px;line-height:1.4;min-height:32px;margin:0;white-space:normal}
+.kpi-strip .km-main{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;min-width:0;min-height:78px}
+.kpi-strip .km-value{font-family:var(--sans);font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi-strip .km-pct{font-family:var(--sans);font-size:15px;font-weight:750;line-height:1.3;white-space:nowrap}
+.kpi-strip .km-sub{font-family:var(--sans);font-size:12px;line-height:1.5;white-space:normal;min-height:36px;margin:0;color:var(--text-dim)}
+.kpi-strip .km-track{height:4px;margin:0;background:var(--surface-3);border-radius:2px}
+@container(min-width:1450px){.kpi-strip{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container(max-width:760px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:460px){.kpi-strip{grid-template-columns:1fr}.kpi-strip .kpi-mini{padding:18px}}
+@media print{.kpi-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi-strip .kpi-mini{break-inside:avoid;box-shadow:none}}
 </style></head>
 <body>
 <div class="app">
@@ -650,8 +665,8 @@ function renderKPIStrip(){
     {t:'APROBADAS', v: fmtInt(a.aprobadas), pct: fmtPct(a.pct_ap), sub: `de ${fmtInt(a.ingresos)} · meta ${fmtPct0(GOALS.ap)}`, color: a.pct_ap>=GOALS.ap?'#189A5B':'#D93A38', bar:a.pct_ap},
     {t:'P0', v: fmtInt(a.p0), pct: fmtPct(a.pct_p0), sub: `de ${fmtInt(a.aprobadas)} · meta ${fmtPct0(GOALS.p0)}`, color: a.pct_p0>=GOALS.p0?'#189A5B':'#D93A38', bar:a.pct_p0},
     {t:'CUPONERA (AHORRA+)', v: fmtInt(a.cuponera), pct: fmtPct(a.pct_cup), sub: `de ${fmtInt(a.aprobadas)} · meta ${fmtPct0(GOALS.cup)}`, color: a.pct_cup>=GOALS.cup?'#189A5B':'#D93A38', bar:a.pct_cup},
-    {t:'META BETTER', v: `${fmtInt(a.aprobadas)}/${fmtInt(a.meta)}`, pct: fmtPct(a.alcance), sub: `faltan ${fmtInt(gapMeta(a))} unid.`, color: barColor(a.alcance,1), bar:a.alcance},
-    {t:'PLANTILLA', v: `${fmtInt(a.plantAct)}/${fmtInt(a.plantAut)}`, pct: fmtPct(a.cobertura), sub: 'activa / autorizada', color: a.cobertura>=0.9?'#189A5B':'#C97C0A', bar:a.cobertura},
+    {t:'META BETTER', v: fmtInt(a.aprobadas), pct: fmtPct(a.alcance), sub: `de ${fmtInt(a.meta)} · faltan ${fmtInt(gapMeta(a))} unid.`, color: barColor(a.alcance,1), bar:a.alcance},
+    {t:'PLANTILLA', v: fmtInt(a.plantAct), pct: fmtPct(a.cobertura), sub: `de ${fmtInt(a.plantAut)} plazas autorizadas`, color: a.cobertura>=0.9?'#189A5B':'#C97C0A', bar:a.cobertura},
   ];
   document.getElementById('kpiRow').innerHTML = items.map(k=>`
     <div class="kpi-mini">
